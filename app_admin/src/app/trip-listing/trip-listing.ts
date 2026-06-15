@@ -2,26 +2,32 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { trips } from '../data/trips';
 import { TripCard } from '../trip-card/trip-card';
-import { TripData } from '../services/trip-data';
+import { TripDataService } from '../services/trip-data';
 import { Router } from '@angular/router';
+import { AuthenticationService } from '../services/authentication';
 
 @Component({
   selector: 'app-trip-listing',
   imports: [CommonModule, TripCard],
   templateUrl: './trip-listing.html',
   styleUrl: './trip-listing.css',
-  providers: [TripData],
+  providers: [TripDataService],
 })
 export class TripListing implements OnInit {
   trips: Array<any> = trips;
   message: string = '';
 
   constructor(
-    private tripData: TripData,
+    private tripDataService: TripDataService,
     private router: Router,
     private cdr: ChangeDetectorRef,
+    private authenticationService: AuthenticationService,
   ) {
     console.log('Trip-listing constructor');
+  }
+
+  public isLoggedIn() {
+    return this.authenticationService.isLoggedIn();
   }
 
   public addTrip(): void {
@@ -29,7 +35,7 @@ export class TripListing implements OnInit {
   }
 
   private getStuff(): void {
-    this.tripData.getTrips().subscribe({
+    this.tripDataService.getTrips().subscribe({
       next: (value: any) => {
         this.trips = value;
         this.cdr.markForCheck();
